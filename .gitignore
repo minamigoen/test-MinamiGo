@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 live-evidence/
 staging/
+
+# Keep local Claude Code approval rules out of version control.
+**/.claude/settings.local.json
