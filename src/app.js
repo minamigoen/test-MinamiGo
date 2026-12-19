@@ -1,3 +1,4 @@
+import {initFoodCampaign} from './food-campaign.js';
 import {GUIDE_COURSES,guideCourse,validateGuideLines} from './guide-courses.js';
 import {validateEvents,renderAnnualCalendar,renderSpotEvents,japanToday} from './events.js';
 import {parseRoute,routeURL} from './routing.js';
@@ -7,7 +8,9 @@ import {photoFigure,externalLink} from './media.js';
 import {mergeFoodSource} from './food-source.js';
 import {renderSpotMap,setMapBase,selectMapSpot,setMapLocation,revealSelectedMarker,visibleMapIds} from './map-view.js';
 import {QUIZZES} from './quiz.js';
-const $=id=>document.getElementById(id); const KEY='minamigo-test-v2';
+const $=id=>document.getElementById(id);
+const renderFoodCampaign=initFoodCampaign($('food-campaign'),$('food-campaign-archive'));
+const KEY='minamigo-test-v2';
 let learned=[];try{const x=JSON.parse(localStorage.getItem('minamigo-test-v2-learned')||'[]');learned=Array.isArray(x)?x.filter(id=>QUIZZES.some(q=>q.id===id)):[];}catch{}
 let networkFallback=false,foodSyncing=false,foodSyncInfo='',lastRenderedSearch=null,fallbackState='',selectedPinId='';
 let eventData=null,guideLines=null,locationPending=false;
@@ -115,7 +118,7 @@ $('browse-photos').onclick=()=>{
 };
 $('more-photos').onclick=()=>{const prior=photoLimit;photoLimit+=photoBatch;renderPhotos();const first=$('photo-cards').children[prior]?.querySelector('button');first?.focus();};
 wideScreen.addEventListener('change',()=>{photoMode=false;render();});
-function render(){const r=route();if(data&&r.id){const selected=data.spots.find(s=>s.id===r.id);if(!selected)return navigate({id:''},true);if(r.course&&!guideCourse(r.course).stops.some(p=>p.id===r.id))return navigate({course:''},true);if(!filterSpots([selected],r).length)return navigate({q:'',category:'',foodType:'',lifeType:''},true);}const help=r.page==='help',calendar=r.page==='events';document.body.classList.toggle('map-mode',r.view==='map'&&!help&&!calendar);document.body.classList.toggle('saved-page',r.page==='saved');$('explore').hidden=help||calendar;$('help').hidden=!help;$('events').hidden=!calendar;document.querySelectorAll('.bottom-nav a').forEach(a=>{a.href=routeURL(document.baseURI,{page:a.dataset.page,view:r.view});if(a.dataset.page===r.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+function render(){const r=route();if(data&&r.id){const selected=data.spots.find(s=>s.id===r.id);if(!selected)return navigate({id:''},true);if(r.course&&!guideCourse(r.course).stops.some(p=>p.id===r.id))return navigate({course:''},true);if(!filterSpots([selected],r).length)return navigate({q:'',category:'',foodType:'',lifeType:''},true);}const help=r.page==='help',calendar=r.page==='events';renderFoodCampaign(r.page==='explore'&&r.category==='food');document.body.classList.toggle('map-mode',r.view==='map'&&!help&&!calendar);document.body.classList.toggle('saved-page',r.page==='saved');$('explore').hidden=help||calendar;$('help').hidden=!help;$('events').hidden=!calendar;document.querySelectorAll('.bottom-nav a').forEach(a=>{a.href=routeURL(document.baseURI,{page:a.dataset.page,view:r.view});if(a.dataset.page===r.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.querySelector('.brand').href=routeURL(document.baseURI);$('open-events').href=routeURL(document.baseURI,{page:'events'});$('calendar-back').href=routeURL(document.baseURI);$('food-sync-info').textContent=foodSyncInfo;if(help||calendar){if($('detail').open)$('detail').close();if(calendar){const year=Number(r.year||japanToday().slice(0,4)),nowYear=Number(japanToday().slice(0,4)),years=[...new Set([year,nowYear,nowYear+1,...(eventData?.records||[]).map(e=>e.year).filter(Boolean),...(eventData?.yearNotes||[]).map(n=>n.year)])].sort((a,b)=>b-a);$('calendar-year').replaceChildren(...years.map(y=>{const o=node('option',y+'年');o.value=y;return o;}));$('calendar-year').value=String(year);renderAnnualCalendar($('calendar-months'),eventData,{year});$('calendar-note').textContent='対象年の公表日程・例年の目安・中止・未定を分けています。情報確認日：'+(eventData?.updatedAt.slice(0,10)||'未取得')+'。過去年から翌年への自動繰越しはしません。';}return;}renderCourse(r);if(lastRenderedSearch!==r.q){$('search').value=r.q;lastRenderedSearch=r.q;} renderMapCategories(r);
  $('life-filter').hidden=r.category!=='life';$('life-type').value=r.lifeType;
  $('food-filter').hidden=r.category!=='food';const types=[...new Set((data?.spots||[]).filter(s=>s.category==='food'&&s.foodType).flatMap(s=>s.foodType.split('・').map(t=>t.trim()).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'ja'));$('food-type').replaceChildren(node('option','すべての種類'));$('food-type').firstChild.value='';for(const type of types){const o=node('option',type);o.value=type;$('food-type').append(o);}$('food-type').value=types.includes(r.foodType)?r.foodType:'';

@@ -252,3 +252,20 @@ button.primary{border-color:var(--action)}
  .map-mode .map-detail .dialog-top{top:-10px;padding:0}
  .map-detail #detail-media:has(.spot-media:not(.has-photo)){margin-bottom:0}
 }
+
+/* Time-limited, editorial notice. No campaign pins or promoted inventory. */
+.food-campaign{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px 12px;margin:4px 0;padding:5px 9px 5px 12px;border:1px solid #e2d1a7;border-radius:12px;background:#fff4d9;color:#403212}
+.food-campaign p{margin:0;line-height:1.4;font-size:.84rem}
+.food-campaign p.food-campaign-note{font-size:.75rem;color:#594821}
+.food-campaign a{display:inline-flex;align-items:center;min-height:44px;padding:3px 6px;color:#174e3e;font-weight:750;font-size:.84rem}
+.food-campaign-archive{margin:12px 0;border:1px solid #d7e3d9;border-radius:13px;background:#fff;padding:0 12px 5px}
+.food-campaign-archive summary{padding:8px 0;min-height:44px;font-size:.87rem;font-weight:700;color:#284641;cursor:pointer}
+.food-campaign-archive p{font-size:.83rem;margin:0 0 6px}
+@media(max-width:760px){
+ .food-campaign{position:relative;flex-wrap:nowrap;gap:2px 6px;padding-left:8px}
+ .food-campaign p,.food-campaign a{font-size:.76rem}
+ .food-campaign p.food-campaign-note{font-size:.69rem}
+ .food-campaign a{flex:none}
+ .food-campaign-archive{margin-inline:12px}
+ .map-mode:has(#food-campaign:not([hidden])) .map-stage{height:clamp(225px,calc(100dvh - 470px),535px)}
+}
