@@ -44,7 +44,7 @@ export function visibleMapIds(){
  markers.eachLayer(marker=>{if(bounds.contains(marker.getLatLng()))ids.add(marker.spotId);});
  return ids;
 }
-export function renderSpotMap(items,{tileUrl,onSelect,onViewport,offline=false,course=null,guideLines=null}){
+export function renderSpotMap(items,{tileUrl,onSelect,onViewport,couponTag='',offline=false,course=null,guideLines=null}){
  const canvas=document.getElementById('map'),status=document.getElementById('map-status');
  const points=items.filter(isVisibleMapSpot).flatMap(s=>mapPointsForSpot(s).map(p=>({...s,lat:p.lat,lng:p.lng,pointName:p.name})));const segments=(guideLines?.segments||[]).filter(s=>s.course===course?.id);let created=false;
  canvas.hidden=!points.length||!navigator.onLine||offline;canvas.closest('.map-stage').hidden=canvas.hidden;canvas.closest('.map-workspace').classList.toggle('without-map',canvas.hidden);if(!points.length&&markers){markers.clearLayers();referenceLines?.clearLayers();signature='';}
@@ -59,12 +59,12 @@ export function renderSpotMap(items,{tileUrl,onSelect,onViewport,offline=false,c
    for(const layer of Object.values(bases))layer.on('tileerror',()=>{if(map.hasLayer(layer))document.getElementById('map-tile-status').textContent='背景を読み込めません。地図・空中写真の切替をお試しください。';});
    referenceLines=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);setMapBase(base);
   }
-  const next=JSON.stringify([course?.id||'',points.map(s=>[s.id,s.lat,s.lng,s.name,s.photoUrl,s.photoLink,s.pointName]),segments]);
+  const next=JSON.stringify([course?.id||'',couponTag,points.map(s=>[s.id,s.lat,s.lng,s.name,s.photoUrl,s.photoLink,s.pointName]),segments]);
   if(next!==signature){
    signature=next;markers.clearLayers();referenceLines.clearLayers();for(const segment of segments){L.polyline(segment.points,{color:'#fff',weight:8,opacity:.95,interactive:false,className:'course-reference-outline'}).addTo(referenceLines);L.polyline(segment.points,{color:'#963c3a',weight:4,opacity:1,dashArray:'8 6',interactive:false,className:'course-reference-line'}).addTo(referenceLines);}
    for(const s of points){
     const number=course?.stops.find(p=>p.id===s.id)?.number;
-    const marker=L.marker([s.lat,s.lng],{autoPanOnFocus:false,icon:L.divIcon({className:'map-pin category-'+s.category+(number?' course-pin':'')+(s.mapScope==='sheet-reference'?' reference-pin':''),html:'<span aria-hidden="true">'+(number||'')+'</span>',iconSize:[44,44],iconAnchor:[22,22]}),title:(number?number+'. ':'')+s.pointName+'（参考地点）',alt:s.pointName+'の詳細を開く'}).addTo(markers);
+    const marker=L.marker([s.lat,s.lng],{autoPanOnFocus:false,icon:L.divIcon({className:'map-pin category-'+s.category+(number?' course-pin':'')+(['A','B','C'].includes(couponTag)?' coupon-pin coupon-'+couponTag.toLowerCase():'')+(s.mapScope==='sheet-reference'?' reference-pin':''),html:'<span aria-hidden="true">'+(number||(['A','B','C'].includes(couponTag)?couponTag:''))+'</span>',iconSize:[44,44],iconAnchor:[22,22]}),title:(number?number+'. ':'')+s.pointName+'（参考地点）',alt:s.pointName+'の詳細を開く'}).addTo(markers);
     marker.spotId=s.id;
     marker.on('click',()=>onSelect(s,marker.getElement()));
     marker.getElement().addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onSelect(s,marker.getElement());}});

@@ -8,8 +8,8 @@ export function foodCampaignState(now){
  return now<start?'inactive':now<end?'active':'archived';
 }
 
-export function initFoodCampaign(active,archive){
- let enabled=false,timer;
+export function initFoodCampaign(active,archive,onExpiry){
+ let enabled=false,timer,previous;
  function refresh(){
   clearTimeout(timer);
   const now=Date.now(),state=enabled?foodCampaignState(now):'hidden';
@@ -17,14 +17,17 @@ export function initFoodCampaign(active,archive){
   active.hidden=state!=='active';
   archive.hidden=state!=='archived';
   if(state!=='archived')archive.open=false;
+  if(previous==='active'&&state==='archived')onExpiry?.();
+  previous=state;
   if(moveFocus)archive.querySelector('summary').focus({preventScroll:true});
   if(state==='active'||state==='inactive'){
    // Browsers cap setTimeout to 2^31−1 ms. Recheck without relying on a server.
    timer=setTimeout(refresh,Math.max(1,Math.min(2147483647,(state==='active'?end:start)-now)));
   }
+  return state;
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  window.addEventListener('pageshow',refresh);
  window.addEventListener('focus',refresh);
- return visible=>{enabled=visible;refresh();};
+ return visible=>{enabled=visible;return refresh();};
 }

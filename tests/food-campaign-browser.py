@@ -3,7 +3,7 @@ import os
 from playwright.sync_api import sync_playwright, expect
 from browser_env import start_site, launch_browser
 live=os.getenv('MINAMIGO_VERIFY_URL')
-finder='https://tokushima-tabenomi.com/searchresult/'
+finder='https://tokushima-tabenomi.com/searchresult/?area=%E6%B5%B7%E9%83%A8%E9%83%A1%E7%BE%8E%E6%B3%A2%E7%94%BA#shop-intro'
 with sync_playwright() as p:
  if live:
   url=live
@@ -25,10 +25,20 @@ with sync_playwright() as p:
   expect(notice).to_be_hidden()
   expect(archive).to_be_hidden()
   page.locator('#categories [data-category=food]').click()
-  expect(notice).to_have_text('徳島県の食事券をお持ちの方12/31まで・店内飲食のみ公式の対象店検索 ↗')
+  expect(notice.locator('#food-campaign-title')).to_have_text('徳島県の食事券をお持ちの方')
   expect(notice).to_be_visible()
   expect(notice.locator('a')).to_have_attribute('href',finder)
   expect(archive).to_be_hidden()
+  for ticket,count in [('A',6),('B',1),('C',1)]:
+   notice.locator('button[data-coupon="'+ticket+'"]').click()
+   expect(page.locator('.map-pin.coupon-'+ticket.lower())).to_have_count(count)
+   expect(page.locator('.map-pin')).to_have_count(count)
+   expect(page.locator('.map-pin').first.locator('span')).to_have_text(ticket)
+  pin=page.locator('.map-pin.coupon-c')
+  pin.press('Enter')
+  expect(page.locator('#detail-title')).to_have_text('喫茶店HOLBOX')
+  expect(page.locator('#detail-coupon')).to_contain_text('C登録店')
+  page.locator('#close-detail').click()
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   # Simulate a device crossing midnight JST without navigating or using a server.
   page.clock.set_system_time('2026-12-31T14:59:50Z') # 2026-12-31 14:59:50 UTC
@@ -37,6 +47,7 @@ with sync_playwright() as p:
   page.clock.fast_forward(10500)
   expect(notice).to_be_hidden()
   expect(archive).to_be_visible()
+  expect(page.locator(".map-pin.coupon-pin")).to_have_count(0)
   expect(archive.locator('summary')).to_have_text('過去のキャンペーン')
   archive.locator('summary').click()
   expect(archive).to_contain_text('現在は利用できません')

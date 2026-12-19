@@ -269,3 +269,17 @@ button.primary{border-color:var(--action)}
  .food-campaign-archive{margin-inline:12px}
  .map-mode:has(#food-campaign:not([hidden])) .map-stage{height:clamp(225px,calc(100dvh - 470px),535px)}
 }
+
+#coupon-filters{flex:1 0 100%;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+#coupon-filters button{flex:none;min-height:44px;padding:3px 8px;border:1px solid #cdbc95;border-radius:10px;background:#fff;color:#3f3926;font-size:.75rem;white-space:nowrap}
+#coupon-filters button[aria-pressed=true]{background:#285e4d;border-color:#285e4d;color:#fff;font-weight:800}
+.food-campaign .coupon-source-note{flex:1 0 100%;font-size:.69rem;color:#594821}
+.map-pin.coupon-pin span{font-size:13px;font-weight:800;border-color:#fff;color:#fff}
+.map-pin.coupon-a span{background:#21664f}.map-pin.coupon-b span{background:#8d4820}.map-pin.coupon-c span{background:#594082}
+.map-pin.coupon-pin.selected span{background:#fff2c6;color:#352a13;border-color:#372e19}
+.detail-coupon{font-size:.76rem;font-weight:750;border-left:3px solid #a98033;padding-left:6px;color:#5b421b}
+@media(max-width:760px){
+ .food-campaign{flex-wrap:wrap}
+ #coupon-filters button{padding-inline:6px}
+ .map-mode:has(#food-campaign:not([hidden])) .map-stage{height:clamp(225px,calc(100dvh - 520px),510px)}
+}
