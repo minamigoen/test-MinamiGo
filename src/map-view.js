@@ -3,7 +3,7 @@ import {CATEGORIES,isVisibleMapSpot,mapPointsForSpot} from './data.js';
 export const AERIAL_URL='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg';
 const aerialCredit='出典：<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a> / Landsat8 (GSI, TSIC, GEO Grid/AIST; USGS), GEBCO / 一部施設座標 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) / 地点：<a href="https://geoshape.ex.nii.ac.jp/nrct-poi/resource/37/370000162300.html">CODH / CC BY 4.0</a>';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
-let map,markers,referenceLines,bases,base='map',signature='';
+let map,markers,referenceLines,bases,userDot,userAccuracy,base='map',signature='';
 function enableIntentionalWheel(canvas){
  const hint=document.getElementById('map-wheel-help');
  const desktop=matchMedia('(hover: hover) and (pointer: fine)');
@@ -22,6 +22,14 @@ function enableIntentionalWheel(canvas){
  desktop.addEventListener('change',()=>setActive(false));
 }
 
+export function setMapLocation(point,focus=false){
+ if(!map)return;
+ if(!point){userDot?.remove();userAccuracy?.remove();return;}
+ const position=[point.lat,point.lng],radius=Number.isFinite(point.accuracy)?Math.min(10000,Math.max(0,point.accuracy)):0;
+ if(!userDot){userDot=L.circleMarker(position,{radius:8,weight:3,color:'#fff',fillColor:'#085cc2',fillOpacity:1,interactive:false,className:'minamigo-user-position'});userAccuracy=L.circle(position,{radius,weight:1,color:'#085cc2',fillOpacity:.12,interactive:false,className:'minamigo-user-accuracy'});}
+ userAccuracy.setLatLng(position).setRadius(radius).addTo(map);userDot.setLatLng(position).addTo(map).bringToFront();
+ if(focus)map.setView(position,Math.max(map.getZoom(),Math.min(15,Math.round(18-Math.log2(Math.max(radius,10)/10)))),{animate:false});
+}
 export function mapViewport(){if(!map)return null;const p=map.getCenter();return {lat:p.lat,lng:p.lng,zoom:map.getZoom()};}
 export function setMapBase(value){
  base=value==='aerial'?'aerial':'map';
@@ -65,7 +73,7 @@ export function renderSpotMap(items,{tileUrl,onSelect,offline=false,course=null,
   const b=el('button',null,'map-list-item');b.dataset.spotId=s.id;b.setAttribute('aria-controls','detail');
   b.append(el('span',CATEGORIES[s.category],'pill'),el('strong',(number?number+'. ':'')+s.name),el('span',s.address||s.locationLabel||'位置確認待ち','muted'));
   if(s.lifeTypes)b.append(el('span',s.lifeTypes,'life-types'));if(s.serviceStatus)b.append(el('span',s.serviceStatus,'service-status'));
-  b.onclick=()=>{selectMapSpot(s.id,true);onSelect(s);};list.append(b);
+  b.onclick=()=>{selectMapSpot(s.id,true);onSelect(s,'list',b);};list.append(b);
  }
 }
 export function selectMapSpot(id,pan=false){
