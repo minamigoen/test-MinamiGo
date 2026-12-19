@@ -25,16 +25,31 @@ with sync_playwright() as p:
    candidates=[sid for sid in candidates if sid not in selected];assert candidates,'another visible marker must remain selectable'
    sid=candidates[0];pin=page.locator('.map-pin[data-spot-id="'+sid+'"]');before=page.evaluate(vp);pin.click();expect(page.locator('#detail-title')).to_have_text(spots[sid]['name']);expect(pin).to_have_attribute('aria-pressed','true');after=page.evaluate(vp);assert after['zoom']==before['zoom'];assert width<=760 or after==before,('desktop selection must preserve map viewport',before,after);assert not page.locator('#detail').evaluate('(d)=>d.matches(":modal")')
    page.wait_for_function('()=>{const i=document.querySelector("#detail-media img");return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0;}',timeout=20000);page.locator('#detail-media img').evaluate('(i)=>i.decode()');selected.append(sid)
-  stage=page.locator('.map-stage').bounding_box();panel=page.locator('#detail').bounding_box();assert panel['height']<stage['height']*.56
-  page.locator('#map-section').evaluate('(e)=>e.scrollIntoView({block:"start"})');page.screenshot(path=str(OUT/f'map-panel-{width}.png'))
-  page.locator('#toggle-detail').click();expect(page.locator('#detail-body')).not_to_be_visible();assert page.evaluate(vp)==before;page.locator('#toggle-detail').click();expect(page.locator('#detail-body')).to_be_visible()
+  panel=page.locator('#detail');handle=page.locator('#toggle-detail');body=page.locator('#detail-body')
+  page.locator('#map-section').evaluate('(e)=>e.scrollIntoView({block:"start"})')
+  after_selection=page.evaluate(vp)
+  if width==390:
+   expect(panel).to_have_attribute('data-sheet-size','half');expect(body).to_be_visible()
+   stage=page.locator('.map-stage').bounding_box();half=panel.bounding_box()
+   assert stage['height']-half['height']>=100,('usable map height',width,stage,half)
+   for size in ['detail','map','half']:
+    handle.click();expect(panel).to_have_attribute('data-sheet-size',size)
+    expect(handle).to_have_attribute('aria-expanded','false' if size=='map' else 'true')
+    if size=='map':expect(body).to_be_hidden()
+    else:expect(body).to_be_visible()
+    assert page.evaluate(vp)==after_selection,('tap changed map viewport',size)
+   handle.press('ArrowDown');expect(panel).to_have_attribute('data-sheet-size','map')
+   handle.press('ArrowUp');expect(panel).to_have_attribute('data-sheet-size','half')
+  else:
+   expect(handle).to_be_hidden();expect(page.locator('#photo-rail > #detail')).to_be_visible()
+   rail=page.locator('#photo-rail').bounding_box();mapbox=page.locator('#map').bounding_box()
+   assert rail['x']+rail['width']<mapbox['x'] and abs(rail['y']-mapbox['y'])<2,(rail,mapbox)
+  page.screenshot(path=str(OUT/f'map-panel-{width}.png'))
   before=page.evaluate(vp);scroll=page.evaluate('scrollY');page.locator('#close-detail').click();expect(page.locator('#detail')).not_to_be_visible();assert page.evaluate(vp)==before;assert page.evaluate('scrollY')==scroll
   # List selection pans without zoom, then selected pin is usable with Enter/Escape.
   row=page.locator('.map-pin').nth(1);sid=row.get_attribute('data-spot-id');row.focus();row.press('Enter');expect(page.locator('#detail-title')).to_have_text(spots[sid]['name']);expect(page.locator('.map-pin.selected')).to_have_attribute('data-spot-id',sid);assert page.evaluate(vp)['zoom']==before['zoom'];page.locator('#close-detail').click()
   page.locator('#map').scroll_into_view_if_needed();pin=page.locator('.map-pin[data-spot-id="'+sid+'"]');pin.focus();pin.press('Enter');expect(page.locator('#detail')).to_be_visible();expect(page.locator('#detail-title')).to_have_text(spots[sid]['name']);page.keyboard.press('Escape');expect(page.locator('#detail')).not_to_be_visible();assert page.locator('.map-pin:focus').get_attribute('data-spot-id')==sid
   page.locator('#base-aerial').click();assert page.evaluate(vp)['zoom']==before['zoom'];page.locator('#base-map').click()
-  if width==1440:
-   lb=page.locator('.map-sidebar').bounding_box();mb=page.locator('#map').bounding_box();assert lb['x']+lb['width']<mb['x'] and abs(lb['y']-mb['y'])<2
   # Stay photos also survive the new map panel.
   page.get_by_role('button',name='泊まる',exact=True).click();open_spot(page,'minamistay-0000000001');expect(page.locator('#detail-title')).to_have_text('ホテル白い燈台');page.wait_for_function('()=>{const i=document.querySelector("#detail-media img");return i&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0;}',timeout=20000)
   page.locator('#detail-media img').evaluate('(i)=>i.decode()');page.locator('#map-section').evaluate('(e)=>e.scrollIntoView({block:"start"})');page.screenshot(path=str(OUT/f'map-stay-panel-{width}.png'));page.locator('#close-detail').click()
@@ -52,7 +67,7 @@ with sync_playwright() as p:
    page.locator('#close-detail').click()
   page.locator('#map-section').evaluate('(e)=>e.scrollIntoView({block:"start"})');page.screenshot(path=str(OUT/f'map-power-{width}.png'))
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');assert not errors,errors
-  results.append({'width':width,'continuous_real_pin_selections':selected,'panel':'nonmodal, collapse/expand/close','viewport_preserved':True,'keyboard':'list Enter, marker Enter, Escape restores marker focus','real_food_and_stay_photos':True,'heritage_pins':12,'power_visible_pins':9,'power_records_retained':12,'historical_and_mountain_navigation':'disabled','desktop_side_by_side':width==1440,'javascript_errors':errors});print(f'PASS map UX {width}px',flush=True);c.close()
+  results.append({'width':width,'continuous_real_pin_selections':selected,'panel':'nonmodal; three mobile sizes; desktop photo rail','viewport_preserved':True,'keyboard':'list Enter, marker Enter, Escape restores marker focus','real_food_and_stay_photos':True,'heritage_pins':12,'power_visible_pins':9,'power_records_retained':12,'historical_and_mountain_navigation':'disabled','desktop_side_by_side':width==1440,'javascript_errors':errors});print(f'PASS map UX {width}px',flush=True);c.close()
  b.close()
 (OUT/'map-ux-result.json').write_text(json.dumps({'url':URL,'runs':results},ensure_ascii=False,indent=2),encoding='utf8')
 if server: server.shutdown();tmp.cleanup()

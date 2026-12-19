@@ -25,7 +25,7 @@ def open_spot(page, spot_id=None):
   pin.press('Enter')
  else:
   fallback=page.locator('#spot-fallback')
-  if not fallback.get_attribute('open'):
+  if not fallback.evaluate('(details)=>details.open'):
    fallback.locator('summary').click()
   fallback.locator('button'+suffix).first.click()
  page.wait_for_selector('#detail[open]')
