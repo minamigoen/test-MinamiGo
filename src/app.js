@@ -7,7 +7,7 @@ import {initAppUtilities} from './app-utilities.js';
 import {CATEGORIES,LIFE_TYPES,validateData,filterSpots,distanceKm,isVisibleMapSpot} from './data.js';
 import {photoFigure,externalLink} from './media.js';
 import {mergeFoodSource} from './food-source.js';
-import {renderSpotMap,setMapBase,selectMapSpot,setMapLocation,revealSelectedMarker,visibleMapIds} from './map-view.js';
+import {renderSpotMap,setMapBase,selectMapSpot,setMapLocation,revealSelectedMarker,visibleMapIds,setPhotoPinMode} from './map-view.js';
 import {QUIZZES} from './quiz.js';
 const $=id=>document.getElementById(id);
 let couponFilter='',couponActive=false;
@@ -110,7 +110,7 @@ function syncPhotoLayout(){
  $('browse-photos').hidden=wideScreen.matches||!railHasMap;
  $('browse-photos').setAttribute('aria-expanded',phone);
  $('browse-photos').textContent=phone?'地図に戻る':'写真で探す';
- $('base-map').hidden=phone;$('base-aerial').hidden=phone;
+ $('base-map').hidden=phone;$('base-aerial').hidden=phone;$('photo-pins-toggle').hidden=phone;
  $('photo-browse').hidden=desktop&&Boolean(route().id)&&railItems.some(s=>s.id===route().id&&isVisibleMapSpot(s));
 }
 $('browse-photos').onclick=()=>{
@@ -172,6 +172,7 @@ for(const c of GUIDE_COURSES){const o=node('option',c.name+'（'+c.duration+'）
 $('course-select').onchange=()=>{navigate({course:$('course-select').value,page:'explore',view:'map',id:'',q:'',category:'',foodType:'',lifeType:''});$('course-steps').open=false;};
 $('course-show-map').onclick=()=>{$('map-section').scrollIntoView({block:'start'});};$('map-courses').onclick=()=>{$('course-picker').open=true;$('course-picker').scrollIntoView({block:'start'});$('course-select').focus({preventScroll:true});};
 $('coupon-filters').onclick=e=>{const button=e.target.closest('button[data-coupon]');if(!button||!couponActive)return;couponFilter=button.dataset.coupon;photoLimit=photoBatch;storedFeedScroll=0;restoreFeedScroll=true;navigate({id:''});};
+$('photo-pins-toggle').onclick=()=>setPhotoPinMode($('photo-pins-toggle').getAttribute('aria-pressed')!=='true');
 $('base-map').onclick=()=>setMapBase('map');$('base-aerial').onclick=()=>setMapBase('aerial');
 $('calendar-year').onchange=()=>navigate({page:'events',year:$('calendar-year').value,id:'',q:'',category:'',foodType:'',lifeType:''});
 $('search-form').onsubmit=e=>{e.preventDefault();navigate({q:$('search').value,id:'',course:''});};$('reset').onclick=()=>{$('search').value='';navigate({q:'',category:'',foodType:'',lifeType:'',id:'',course:''});};$('refresh').onclick=()=>load(true);$('life-type').onchange=()=>navigate({lifeType:$('life-type').value,id:''});$('food-type').onchange=()=>navigate({foodType:$('food-type').value,id:''});

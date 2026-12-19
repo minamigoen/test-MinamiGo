@@ -1,9 +1,52 @@
 import {CATEGORIES,isVisibleMapSpot,mapPointsForSpot} from './data.js';
+import {PHOTO_PIN_ZOOM,choosePhotoPins} from './photo-pins.js';
 
 export const AERIAL_URL='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg';
 const aerialCredit='出典：<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a> / Landsat8 (GSI, TSIC, GEO Grid/AIST; USGS), GEBCO / 一部施設座標 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) / 地点：<a href="https://geoshape.ex.nii.ac.jp/nrct-poi/resource/37/370000162300.html">CODH / CC BY 4.0</a>';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
 let map,markers,referenceLines,bases,userDot,userAccuracy,base='map',signature='';
+let photoMode=false,photoFrame=0;
+const failedPhotos=new Set();
+export function setPhotoPinMode(enabled){
+ photoMode=Boolean(enabled);
+ if(photoMode)failedPhotos.clear();
+ document.getElementById('photo-pins-toggle').setAttribute('aria-pressed',photoMode);
+ queuePhotoPins();
+}
+function queuePhotoPins(){
+ if(!photoFrame)photoFrame=requestAnimationFrame(()=>{photoFrame=0;renderPhotoPins();});
+}
+function renderPhotoPins(){
+ const note=document.getElementById('photo-pins-note');
+ const canvas=document.getElementById('map');
+ const active=photoMode&&map&&!canvas.hidden&&!canvas.closest('.map-stage').inert;
+ const large=active&&map.getZoom()>=PHOTO_PIN_ZOOM;
+ const points=[];
+ if(large)markers.eachLayer(marker=>{
+  const pos=map.latLngToContainerPoint(marker.getLatLng()),el=marker.getElement();
+  const url=marker.photoUrl;
+  if(el)points.push({id:marker.spotId,x:pos.x,y:pos.y,el,url,photo:Boolean(url&&!failedPhotos.has(url)),selected:el.classList.contains('selected')});
+ });
+ const size=large?map.getSize():null;
+ const chosen=new Map(size?choosePhotoPins(points,{width:size.x,height:size.y,limit:size.x<600?8:12}).map(p=>[p.el,p.url]):[]);
+ if(markers)markers.eachLayer(marker=>{
+  const el=marker.getElement();
+  if(!el)return;
+  const url=chosen.get(el),current=el.querySelector('.pin-thumb');
+  if(current&&url===current.getAttribute('src'))return;
+  if(current){current.remove();el.classList.remove('has-pin-thumb');}
+  if(!url)return;
+  const img=document.createElement('img');
+  img.className='pin-thumb';img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.setAttribute('fetchpriority','low');img.setAttribute('aria-hidden','true');
+  img.addEventListener('load',()=>{if(img.isConnected&&img.naturalWidth)el.classList.add('has-pin-thumb');},{once:true});
+  img.addEventListener('error',()=>{if(img.isConnected){failedPhotos.add(url);img.remove();el.classList.remove('has-pin-thumb');queuePhotoPins();}},{once:true});
+  el.append(img);img.src=url;
+ });
+ note.hidden=!active;
+ const msg=!active?'':!large?'写真を見るには地図を拡大してください。':chosen.size?'写真の出典はスポットの詳細で確認できます。':'この範囲は通常のピンで表示しています。';
+ if(note.textContent!==msg)note.textContent=msg;
+}
+
 function enableIntentionalWheel(canvas){
  const hint=document.getElementById('map-wheel-help');
  const desktop=matchMedia('(hover: hover) and (pointer: fine)');
@@ -46,7 +89,7 @@ export function visibleMapIds(){
 }
 export function renderSpotMap(items,{tileUrl,onSelect,onViewport,couponTag='',offline=false,course=null,guideLines=null}){
  const canvas=document.getElementById('map'),status=document.getElementById('map-status');
- const points=items.filter(isVisibleMapSpot).flatMap(s=>mapPointsForSpot(s).map(p=>({...s,lat:p.lat,lng:p.lng,pointName:p.name})));const segments=(guideLines?.segments||[]).filter(s=>s.course===course?.id);let created=false;
+ const points=items.filter(isVisibleMapSpot).flatMap(s=>{const locations=mapPointsForSpot(s);return locations.map(p=>({...s,lat:p.lat,lng:p.lng,pointName:p.name,markerPhoto:locations.length===1?s.photoUrl:''}));});const segments=(guideLines?.segments||[]).filter(s=>s.course===course?.id);let created=false;
  canvas.hidden=!points.length||!navigator.onLine||offline;canvas.closest('.map-stage').hidden=canvas.hidden;canvas.closest('.map-workspace').classList.toggle('without-map',canvas.hidden);if(!points.length&&markers){markers.clearLayers();referenceLines?.clearLayers();signature='';}
  if(!points.length)status.textContent='この条件のスポットは、地図に表示できる位置情報が確認できていません。';
  else if(!navigator.onLine||offline)status.textContent='オフラインのため地図を表示できません。保存済みの情報は下で確認できます。';
@@ -54,7 +97,7 @@ export function renderSpotMap(items,{tileUrl,onSelect,onViewport,couponTag='',of
   if(!map){
    created=true;map=L.map(canvas,{center:[33.73,134.53],zoom:12,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
    enableIntentionalWheel(canvas);
-   map.on("moveend zoomend resize",onViewport);
+   map.on("moveend zoomend resize",()=>{onViewport?.();queuePhotoPins();});
    bases={map:L.tileLayer(tileUrl,{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors / 地点：<a href="https://geoshape.ex.nii.ac.jp/nrct-poi/resource/37/370000162300.html">CODH / CC BY 4.0</a>'}),aerial:L.tileLayer(AERIAL_URL,{maxZoom:18,attribution:aerialCredit})};
    for(const layer of Object.values(bases))layer.on('tileerror',()=>{if(map.hasLayer(layer))document.getElementById('map-tile-status').textContent='背景を読み込めません。地図・空中写真の切替をお試しください。';});
    referenceLines=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);setMapBase(base);
@@ -65,7 +108,7 @@ export function renderSpotMap(items,{tileUrl,onSelect,onViewport,couponTag='',of
    for(const s of points){
     const number=course?.stops.find(p=>p.id===s.id)?.number;
     const marker=L.marker([s.lat,s.lng],{autoPanOnFocus:false,icon:L.divIcon({className:'map-pin category-'+s.category+(number?' course-pin':'')+(['A','B','C'].includes(couponTag)?' coupon-pin coupon-'+couponTag.toLowerCase():'')+(s.mapScope==='sheet-reference'?' reference-pin':''),html:'<span aria-hidden="true">'+(number||(['A','B','C'].includes(couponTag)?couponTag:''))+'</span>',iconSize:[44,44],iconAnchor:[22,22]}),title:(number?number+'. ':'')+s.pointName+'（参考地点）',alt:s.pointName+'の詳細を開く'}).addTo(markers);
-    marker.spotId=s.id;
+    marker.spotId=s.id;marker.photoUrl=s.markerPhoto;
     marker.on('click',()=>onSelect(s,marker.getElement()));
     marker.getElement().addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();onSelect(s,marker.getElement());}});
    }
@@ -75,6 +118,7 @@ export function renderSpotMap(items,{tileUrl,onSelect,onViewport,couponTag='',of
   status.textContent=`${points.length}件の参考地点（道路区間・複数会場を含む）${refs?'（宿泊元表の参考座標 '+refs+'件）':''}。入口・経路・現況は未確認です。`;
   const size=map.getSize();if(size.x!==canvas.clientWidth||size.y!==canvas.clientHeight)map.invalidateSize();
  }
+ queuePhotoPins();
 }
 export function revealSelectedMarker(id,preferred){
  const panel=document.getElementById('detail');
@@ -88,5 +132,6 @@ export function revealSelectedMarker(id,preferred){
  if(needed>0&&available>0)map.panBy([0,Math.min(needed,available)],{animate:false});
 }
 export function selectMapSpot(id,pan=false){
+ if(photoMode)queuePhotoPins();
  if(map){map.closePopup();const selectedMarkers=[];markers.eachLayer(m=>{const selected=m.spotId===id;const e=m.getElement();if(e){e.classList.toggle('selected',selected);e.setAttribute('aria-pressed',selected);e.setAttribute('role','button');e.dataset.spotId=m.spotId;}if(selected)selectedMarkers.push(m);});if(pan&&selectedMarkers.length){map.stop();if(selectedMarkers.length===1)map.panTo(selectedMarkers[0].getLatLng(),{animate:false});else map.fitBounds(selectedMarkers.map(m=>m.getLatLng()),{padding:[30,30],maxZoom:13,animate:false});}}
 }
