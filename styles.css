@@ -200,3 +200,55 @@ button.primary{border-color:var(--action)}
  .map-mode .map-detail .detail-action-group :is(button,a){min-height:44px;padding:5px 9px;font-size:.77rem}
  .map-mode .map-detail #detail-media .photo-frame{max-height:142px}
 }
+
+/* Photo discovery: a viewport companion on wide screens, an opt-in feed on phones. */
+.photo-rail{min-width:0;position:relative;background:#f0f4ea;border:1px solid #d3ded4;border-radius:15px}
+#photo-browse{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px}
+.photo-rail-head{display:flex;align-items:start;justify-content:space-between;gap:8px;margin:0 0 11px}
+.photo-rail-head h2{font-size:1.09rem;margin:0;color:#19443a}
+.photo-rail-head p,#photo-empty{font-size:.79rem;color:#4c6259;margin:3px 0 0;line-height:1.55}
+#photo-count{flex:none;font-size:.72rem;font-weight:750;color:#315e4e;background:#dce9df;border-radius:99px;padding:3px 8px;white-space:nowrap}
+#photo-count:empty{display:none}
+#photo-cards{display:grid;gap:12px}
+.photo-card{min-width:0;background:#fff;border:1px solid #cbdacf;border-radius:13px;overflow:hidden}
+.photo-card-button{width:100%;min-width:0;padding:0;border:0;border-radius:0;display:block;text-align:left;background:#fff;color:#234e42}
+.photo-card-button:hover{background:#e7f0e8}
+.photo-card-button:focus-visible{outline:3px solid #23775e;outline-offset:-4px}
+.photo-card-button:focus-visible .photo-frame{box-shadow:inset 0 0 0 3px #23775e}
+.photo-card .photo-frame{aspect-ratio:16/8.5}
+.photo-card-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;padding:8px 10px 5px}
+.photo-card-label strong{font-size:1rem;flex:1 0 100%;overflow-wrap:anywhere;line-height:1.3}
+.photo-card-category{font-weight:750;font-size:.68rem;color:#2d6351}
+.photo-card-link{margin-left:auto;font-size:.75rem;line-height:1.35;font-weight:750}
+.photo-card .photo-credit{margin:3px 10px 6px;font-size:.68rem;line-height:1.45;overflow-wrap:anywhere}
+#more-photos{width:100%;min-height:44px;margin-top:10px}
+.map-detail #detail-media{margin-bottom:8px}
+.map-detail #detail-body{display:flex;flex-direction:column}
+.map-detail #detail-body[hidden]{display:none}
+.map-detail #detail-media:has(.spot-media:not(.has-photo)){order:1;margin-top:5px}
+.map-detail #detail-media:has(.spot-media:not(.has-photo)) .photo-frame{display:none}
+@media(min-width:901px){
+ .map-mode .map-workspace:not(.without-map){display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr);gap:12px;align-items:stretch}
+ .map-mode .photo-rail{height:0;min-height:100%}
+ .photo-rail dialog.map-detail{inset:-1px;max-height:none;width:auto;max-width:none;height:calc(100% + 2px);max-height:calc(100% + 2px);border-radius:15px;box-shadow:none;overscroll-behavior:contain}
+ .photo-rail .dialog-top{top:-16px}
+ .photo-rail .map-detail #detail-media .photo-frame{max-height:none;aspect-ratio:16/10}
+}
+@media(max-width:900px){
+ .map-mode .photo-feed-open{position:relative;display:block;margin-bottom:8px}
+ .map-mode .photo-feed-open .map-stage{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+ .photo-feed-open .photo-rail{margin-inline:12px}
+ .photo-feed-open #photo-browse{max-height:min(70dvh,690px);min-height:180px;padding:11px}
+ .photo-feed-open .photo-card .photo-frame{aspect-ratio:4/3;max-height:360px}
+ .photo-feed-open .photo-card-label{padding:10px 12px 5px}
+ .photo-feed-open .photo-card-label strong{font-size:1.12rem}
+ .map-mode #browse-photos{background:#e1eee5;color:#19493b;border-color:#76a18e;font-weight:800}
+ .map-mode:has(.photo-feed-open) #map-status,.map-mode:has(.photo-feed-open) #map-tile-status,.map-mode:has(.photo-feed-open) #map-imagery-note{display:none}
+}
+@media(max-width:760px){
+ .map-mode .map-detail #detail-media .photo-frame{max-height:105px}
+ .map-mode dialog.map-detail:has(.spot-media.has-photo):not(.collapsed){max-height:min(74%,318px)}
+ .map-mode .map-detail .photo-credit{font-size:.68rem;line-height:1.45;overflow-wrap:anywhere}
+ .map-mode .map-detail .dialog-top{top:-10px;padding:0}
+ .map-detail #detail-media:has(.spot-media:not(.has-photo)){margin-bottom:0}
+}

@@ -38,7 +38,13 @@ export function setMapBase(value){
  document.getElementById('map-tile-status').textContent='';
  if(map){for(const layer of Object.values(bases))if(map.hasLayer(layer))map.removeLayer(layer);bases[base].addTo(map);}
 }
-export function renderSpotMap(items,{tileUrl,onSelect,offline=false,course=null,guideLines=null}){
+export function visibleMapIds(){
+ if(!map||!markers)return new Set();
+ const bounds=map.getBounds(),ids=new Set();
+ markers.eachLayer(marker=>{if(bounds.contains(marker.getLatLng()))ids.add(marker.spotId);});
+ return ids;
+}
+export function renderSpotMap(items,{tileUrl,onSelect,onViewport,offline=false,course=null,guideLines=null}){
  const canvas=document.getElementById('map'),status=document.getElementById('map-status');
  const points=items.filter(isVisibleMapSpot).flatMap(s=>mapPointsForSpot(s).map(p=>({...s,lat:p.lat,lng:p.lng,pointName:p.name})));const segments=(guideLines?.segments||[]).filter(s=>s.course===course?.id);let created=false;
  canvas.hidden=!points.length||!navigator.onLine||offline;canvas.closest('.map-stage').hidden=canvas.hidden;canvas.closest('.map-workspace').classList.toggle('without-map',canvas.hidden);if(!points.length&&markers){markers.clearLayers();referenceLines?.clearLayers();signature='';}
@@ -48,6 +54,7 @@ export function renderSpotMap(items,{tileUrl,onSelect,offline=false,course=null,
   if(!map){
    created=true;map=L.map(canvas,{center:[33.73,134.53],zoom:12,scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
    enableIntentionalWheel(canvas);
+   map.on("moveend zoomend resize",onViewport);
    bases={map:L.tileLayer(tileUrl,{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors / 地点：<a href="https://geoshape.ex.nii.ac.jp/nrct-poi/resource/37/370000162300.html">CODH / CC BY 4.0</a>'}),aerial:L.tileLayer(AERIAL_URL,{maxZoom:18,attribution:aerialCredit})};
    for(const layer of Object.values(bases))layer.on('tileerror',()=>{if(map.hasLayer(layer))document.getElementById('map-tile-status').textContent='背景を読み込めません。地図・空中写真の切替をお試しください。';});
    referenceLines=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);setMapBase(base);
