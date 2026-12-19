@@ -137,11 +137,12 @@ function render(){const r=route();if(data&&r.id){const selected=data.spots.find(
  renderFallback(items,hasMap);document.querySelector('.map-base-switch').hidden=!hasMap;
  railHasMap=hasMap;syncPhotoLayout();renderPhotos();
  const s=items.find(x=>x.id===r.id);const inMap=Boolean(hasMap&&s&&isVisibleMapSpot(s));
- const newPin=inMap&&selectedPinId!==r.id;if(newPin)detailCollapsed=false;configureDetail(inMap);selectMapSpot(inMap?r.id:'',inMap&&(forcePhotoPan||newPin&&lastOpenerId!==r.id));forcePhotoPan=false;selectedPinId=inMap?r.id:'';
+ const newPin=inMap&&selectedPinId!==r.id;configureDetail(inMap);selectMapSpot(inMap?r.id:'',inMap&&(forcePhotoPan||newPin&&lastOpenerId!==r.id));forcePhotoPan=false;selectedPinId=inMap?r.id:'';
  if(s&&!help){detail(s);if(newPin)requestAnimationFrame(()=>{if(route().id===s.id)revealSelectedMarker(s.id,lastOpenerId===s.id?lastOpener:null);});}else if($('detail').open){$('detail').close();const opener=(lastOpener?.isConnected&&!lastOpener.closest('[hidden], [inert]')?lastOpener:null)||document.querySelector('#map [data-spot-id="'+lastOpenerId+'"]')||document.querySelector('#fallback-spots [data-spot-id="'+lastOpenerId+'"]')||$('search');opener.focus({preventScroll:true});}
  if((!navigator.onLine||networkFallback))notice(data?'オフラインです。保存済みの情報を表示しています。地図・外部リンクには通信が必要です。':'オフラインです。初めての利用には通信が必要です。');
 }
-let detailId='',detailCollapsed=false;
+let detailId='',sheetSize=1;
+const SHEET_MODES=['map','half','detail'],SHEET_LABELS=['地図優先','半分','詳細優先'];
 const detailHome=$('detail').parentElement;
 function configureDetail(mapMode){
  const panel=$('detail');const modeChanged=panel.classList.contains('map-detail')!==mapMode;
@@ -149,10 +150,14 @@ function configureDetail(mapMode){
  panel.classList.toggle('map-detail',mapMode);$('toggle-detail').hidden=!mapMode;
  const parent=mapMode?(wideScreen.matches?$('photo-rail'):mapStage):detailHome;
  if(panel.parentElement!==parent){const open=panel.open;const top=panel.scrollTop;parent.append(panel);if(open){panel.scrollTop=top;$('detail-title').focus({preventScroll:true});}}
- panel.classList.toggle('collapsed',mapMode&&!wideScreen.matches&&detailCollapsed);
- if(wideScreen.matches)$('toggle-detail').hidden=true;
- $('toggle-detail').textContent=detailCollapsed?'詳しく見る':'縮小';$('toggle-detail').setAttribute('aria-expanded',!detailCollapsed);
- $('detail-body').hidden=mapMode&&!wideScreen.matches&&detailCollapsed;
+ const adjustable=mapMode&&!wideScreen.matches;
+ panel.classList.toggle('collapsed',adjustable&&sheetSize===0);
+ panel.dataset.sheetSize=adjustable?SHEET_MODES[sheetSize]:'';
+ const handle=$('toggle-detail');handle.hidden=!adjustable;
+ handle.textContent=SHEET_LABELS[sheetSize];
+ handle.setAttribute('aria-label','詳細パネル：'+SHEET_LABELS[sheetSize]+'。タップまたは上下キーで高さを変更');
+ handle.setAttribute('aria-expanded',sheetSize!==0);
+ $('detail-body').hidden=adjustable&&sheetSize===0;
 }
 
 function detail(s){const mediaKey=JSON.stringify([s.id,s.photoUrl,s.photoAlt,s.photoSource,s.photoLicense,s.photoCredit,s.photoStatus]);if(detailId!==mediaKey){if(detailId&&!detailId.startsWith('["'+s.id+'"')){$('detail').scrollTop=0;}$('detail-media').replaceChildren(photoFigure(s,{detail:true}));detailId=mediaKey;$('detail-access-details').open=false;}
@@ -178,7 +183,22 @@ $('calendar-year').onchange=()=>navigate({page:'events',year:$('calendar-year').
 $('search-form').onsubmit=e=>{e.preventDefault();navigate({q:$('search').value,id:'',course:''});};$('reset').onclick=()=>{$('search').value='';navigate({q:'',category:'',foodType:'',lifeType:'',id:'',course:''});};$('refresh').onclick=()=>load(true);$('life-type').onchange=()=>navigate({lifeType:$('life-type').value,id:''});$('food-type').onchange=()=>navigate({foodType:$('food-type').value,id:''});
 function locateUser(fromMap){if(locationPending)return;if(!navigator.geolocation){showLocationFeedback('このブラウザでは現在地を利用できません。');return;}locationPending=true;$('map-locate').disabled=true;showLocationFeedback('現在地を確認しています…');navigator.geolocation.getCurrentPosition(p=>{locationPending=false;const {latitude:lat,longitude:lng,accuracy}=p.coords;if(!Number.isFinite(lat)||!Number.isFinite(lng)){locationPoint=null;render();showLocationFeedback('現在地を確認できませんでした。');return;}locationPoint={lat,lng,accuracy};render();const near=locationIsNear();if(fromMap&&near&&route().view==='map'&&!$('map').hidden)setMapLocation(locationPoint,true);showLocationFeedback(!near?'現在地が美波町周辺から離れているため、地図は移動しません。':route().course?'現在地を取得しました。コースの立寄り順は変わりません。':fromMap?'現在地の目安を表示しました。距離は目安です。':'近い順に表示しました。距離は直線の目安です。');},e=>{locationPending=false;locationPoint=null;render();showLocationFeedback(e.code===1?'位置情報は許可されていません。名前やカテゴリで探せます。':'現在地を取得できませんでした。通信や端末の設定をご確認ください。');},{timeout:10000,maximumAge:60000});}
 $('map-locate').onclick=()=>locateUser(true);
-$('close-detail').onclick=()=>navigate({id:''});$('toggle-detail').onclick=()=>{detailCollapsed=!detailCollapsed;configureDetail(true);};
+$('close-detail').onclick=()=>navigate({id:''});
+function setSheetSize(size){sheetSize=Math.max(0,Math.min(2,size));configureDetail(true);}
+const sheetHandle=$('toggle-detail');
+let dragStart=null,ignoreHandleClick=false;
+sheetHandle.onclick=()=>{if(!ignoreHandleClick)setSheetSize((sheetSize+1)%3);};
+sheetHandle.onkeydown=e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setSheetSize(sheetSize+(e.key==='ArrowUp'?1:-1));}};
+sheetHandle.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;dragStart=e.clientY;sheetHandle.setPointerCapture(e.pointerId);};
+sheetHandle.onpointercancel=()=>{dragStart=null;};
+sheetHandle.onpointerup=e=>{
+ if(dragStart===null)return;
+ const motion=e.clientY-dragStart;dragStart=null;
+ if(Math.abs(motion)<28)return;
+ ignoreHandleClick=true;
+ setSheetSize(sheetSize+(motion<0?1:-1));
+ setTimeout(()=>{ignoreHandleClick=false;},160);
+};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&route().view==='map'&&route().id&&!document.querySelector('#share-dialog[open],#install-dialog[open],#terms-dialog[open]')){e.preventDefault();navigate({id:''});}});$('detail').addEventListener('cancel',e=>{e.preventDefault();navigate({id:''});});$('detail').onclick=e=>{if(! $('detail').classList.contains('map-detail')&&e.target===$('detail')){const rect=$('detail').getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)navigate({id:''});}};
 $('clear').onclick=async()=>{try{for(const suffix of ['-favorites','-data','-learned','-shared-food'])localStorage.removeItem(KEY+suffix);favorites=[];learned=[];renderQuiz();if('caches'in window){for(const name of await caches.keys())if(name.startsWith('minamigo-test-'+new URL('./',document.baseURI).pathname+'-'))await caches.delete(name);}if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.getRegistration('./');if(reg)await reg.unregister();}$('clear-status').textContent='この端末の保存データを削除しました。次回の利用には通信が必要です。';render();}catch{$('clear-status').textContent='保存データを削除できませんでした。ブラウザの設定からサイトデータを削除してください。';}};
 window.addEventListener('hashchange',render);window.addEventListener('popstate',render);window.addEventListener('offline',render);window.addEventListener('online',()=>{networkFallback=false;detailId='';notice('通信が戻りました。掲載情報を再読み込みできます。');render();});
