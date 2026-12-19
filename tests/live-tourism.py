@@ -12,10 +12,11 @@ with sync_playwright() as p:
  for width in [390,1440]:
   c=b.new_context(viewport={'width':width,'height':900},service_workers='block');page=c.new_page();errors=[];images=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:images.append(r.url) if r.resource_type=='image' else None)
   page.goto(URL,wait_until='domcontentloaded');page.wait_for_selector('.map-pin');page.wait_for_function('()=>/共通データ 37件|取得できません/.test(document.getElementById("food-sync-info").textContent)',timeout=20000)
-  expect(page.locator('#map')).to_be_visible();expect(page.locator('#map')).to_be_visible();expect(page.locator('#cards')).not_to_be_visible();expect(page.locator('#count')).to_have_text(f'{117}件');expect(page.locator('.map-pin')).to_have_count(119)
+  expect(page.locator('#map')).to_be_visible();expect(page.locator('#cards')).to_have_count(0);expect(page.locator('#count')).to_have_text(f'{117}件');expect(page.locator('.map-pin')).to_have_count(119)
   page.screenshot(path=str(OUT/f'default-map-{width}.png'))
   if width==1440:
-   sidebar=page.locator('.map-sidebar').bounding_box();m=page.locator('#map').bounding_box();assert sidebar['x']+sidebar['width']<m['x']
+   rail=page.locator('#photo-rail');expect(rail).to_be_visible()
+   photo=rail.bounding_box();m=page.locator('#map').bounding_box();assert photo['x']+photo['width']<m['x'],(photo,m)
   # Every new source row remains selectable, including pending positions.
   for s in new:
    open_spot(page,s['id']);expect(page.locator('#detail-title')).to_have_text(s['name']);expect(page.locator('#detail-fields')).to_contain_text(s['locationLabel'])
