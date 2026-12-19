@@ -20,15 +20,22 @@ with sync_playwright() as p:
     expect(page.locator('#map')).to_be_visible()
     page.wait_for_selector('.map-pin')
     assert page.evaluate('scrollY') == 0
-    page.screenshot(path='/tmp/minamigo-ui-pilot-screen.png'); assert page.locator('#map').bounding_box()['y'] < 200
+    page.screenshot(path='/tmp/minamigo-ui-pilot-screen.png'); assert page.locator('#map').bounding_box()['y'] < 295
     assert page.locator('#map').bounding_box()['height']>400
+    assert page.locator('#search').bounding_box()['y'] < 160
+    assert page.locator('#categories').bounding_box()['y'] < 240
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     expect(page.locator('.minamigo-user-position')).to_have_count(0)
-    page.locator('#map-categories button[data-category=food]').click()
-    expect(page.locator('#map-categories button[data-category=food]')).to_have_attribute('aria-pressed','true')
-    page.locator('#map-open-list').click()
-    assert page.evaluate('document.activeElement.closest("#map-list") !== null')
-    page.keyboard.press('Enter')
+    page.locator('#categories button[data-category=food]').click()
+    expect(page.locator('#categories button[data-category=food]')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('#list-view,#map-open-list,#map-list')).to_have_count(0)
+    y_before=page.evaluate('scrollY')
+    pin=page.locator('.map-pin').first
+    sid=pin.get_attribute('data-spot-id')
+    pin.evaluate("""el=>{ const icon=el.querySelector('span');const stage=document.querySelector('.map-stage').getBoundingClientRect();const b=el.getBoundingClientRect();const dx=stage.left+stage.width/2-b.left-b.width/2;const dy=stage.bottom-48-b.bottom;icon.style.transform='none';el.style.left=dx+'px';el.style.top=dy+'px'; }""")
+    pin.press('Enter')
+    assert page.evaluate('scrollY') == y_before
+    page.wait_for_function("""sid=>{const pin=document.querySelector('.map-pin.selected[data-spot-id='+CSS.escape(sid)+']');return pin && pin.getBoundingClientRect().bottom < document.getElementById('detail').getBoundingClientRect().top;}""",arg=sid)
     expect(page.locator('#detail')).to_be_visible()
     expect(page.locator('#detail-actions')).to_contain_text('お気に入りに保存')
     page.locator('#detail-share').click()
@@ -40,7 +47,7 @@ with sync_playwright() as p:
     expect(page.locator('#detail-actions')).to_contain_text('お気に入りから外す')
     page.locator('#close-detail').click()
     page.locator('.bottom-nav a[data-page=saved]').click()
-    expect(page.locator('#map-list button')).to_have_count(1)
+    expect(page.locator('#count')).to_have_text('1件')
     page.locator('.bottom-nav a[data-page=explore]').click()
     page.locator('#map-locate').click()
     expect(page.locator('.minamigo-user-position')).to_have_count(1)
@@ -65,8 +72,8 @@ with sync_playwright() as p:
     expect(p2.locator('#map-location-feedback')).to_contain_text('許可されていません')
     expect(p2.locator('.minamigo-user-position')).to_have_count(0)
     assert p2.evaluate('document.documentElement.scrollWidth === innerWidth')
-    p2.locator('#map-filters').click()
+    p2.locator('#search').click()
     expect(p2.locator('#search')).to_be_focused()
     denied.close();browser.close()
 server.shutdown();temp.cleanup()
-print('PASS: mobile map-first, category rail, visible spot list, details/share/save, current location opt-in/denial/outside, width 320/390')
+print('PASS: mobile map-only, category rail, pin selection, details/share/save, current location opt-in/denial/outside, width 320/390')

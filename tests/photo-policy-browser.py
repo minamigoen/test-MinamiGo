@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright,expect
-from browser_env import start_site,launch_browser,PROJECT
+from browser_env import start_site,launch_browser,PROJECT,open_spot
 import json
 data=json.loads((PROJECT/'data/spots.json').read_text(encoding='utf-8'))
 foods=[s for s in data['spots'] if s['category']=='food']
@@ -14,9 +14,13 @@ with sync_playwright() as p:
  for host in ['https://www.town.minami.lg.jp/**','https://lh3.googleusercontent.com/**']:
   page.route(host,lambda r:r.fulfill(content_type='image/png',path=str(PROJECT/'icon-192.png')))
  page.goto(base+'#explore?view=cards',wait_until='domcontentloaded');expect(page.locator('#food-sync-info')).to_contain_text('共通データ 37件');assert calls['n']==1
- page.get_by_role('button',name='食べる',exact=True).click();expect(page.locator('#cards .has-photo')).to_have_count(37);expect(page.locator('#cards .has-photo').first).to_have_attribute('data-state','loaded')
+ page.get_by_role('button',name='食べる',exact=True).click();expect(page.locator('#count')).to_have_text('37件')
+ assert page.evaluate('JSON.parse(localStorage.getItem("minamigo-test-v2-data")).spots.filter(s=>s.category==="food"&&s.photoUrl).length')==37
+ open_spot(page,foods[0]['id']);expect(page.locator('#detail-media .has-photo')).to_have_attribute('data-state','loaded');page.locator('#close-detail').click()
  policy=page.evaluate('JSON.parse(localStorage.getItem("minamigo-test-v2-shared-food")).photoPolicy');assert policy=='facility-permission-20261014'
  # Malformed public photo strings never become an image or overwrite source identity.
- rows[0]['image']='';page.get_by_role('link',name='使い方',exact=True).click();page.locator('#refresh').evaluate('(e)=>e.click()');expect(page.locator('#food-sync-info')).to_contain_text('共通データ 37件');page.get_by_role('link',name='探す',exact=True).click();page.get_by_role('button',name='食べる',exact=True).click();expect(page.locator('#cards .has-photo')).to_have_count(36);expect(page.locator('.card').first.locator('.photo-fallback-label')).to_have_text('写真未登録')
+ rows[0]['image']='';page.get_by_role('link',name='使い方',exact=True).click();page.locator('#refresh').evaluate('(e)=>e.click()');expect(page.locator('#food-sync-info')).to_contain_text('共通データ 37件');page.locator('a[data-page=explore]').click();page.get_by_role('button',name='食べる',exact=True).click()
+ assert page.evaluate('JSON.parse(localStorage.getItem("minamigo-test-v2-data")).spots.filter(s=>s.category==="food"&&s.photoUrl).length')==36
+ open_spot(page,foods[0]['id']);expect(page.locator('#detail-media .photo-fallback-label')).to_have_text('写真未登録')
  b.close();server.shutdown();tmp.cleanup()
 print('PASS: legacy cache cannot hide newly permitted photos; explicit policy migrates and source-removed photo has an honest missing state')

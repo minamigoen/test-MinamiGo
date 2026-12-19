@@ -14,7 +14,7 @@ export function initAppUtilities(selectedSpot,currentRoute=()=>({})){
   if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));$('download-qr').href=downloadURL;
  }
  function openShare(){shareOpener=document.activeElement;const spot=selectedSpot();$('share-spot-choice').hidden=!spot;$('share-current').checked=Boolean(spot);$('share-filters').checked=true;updateShare();$('native-share').hidden=typeof navigator.share!=='function';$('share-dialog').showModal();}
- for(const id of ['open-share','map-share','detail-share'])$(id).onclick=openShare;
+ for(const id of ['open-share','detail-share'])$(id).onclick=openShare;
  for(const id of ['open-install','share-install'])$(id).onclick=openInstall;
  $('open-terms').onclick=()=>{termsOpener=document.activeElement;$('terms-dialog').showModal();};$('close-terms').onclick=()=>close('terms-dialog',termsOpener);$('terms-dialog').addEventListener('cancel',e=>{e.preventDefault();close('terms-dialog',termsOpener);});
  $('close-share').onclick=()=>close('share-dialog',shareOpener);$('share-dialog').addEventListener('cancel',e=>{e.preventDefault();close('share-dialog',shareOpener);});

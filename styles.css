@@ -75,7 +75,7 @@ button.primary{border-color:var(--action)}
  .map-mode:not(.saved-page) .brand img{width:33px;height:33px}
  .map-mode:not(.saved-page) .test-badge{font-size:10px;padding:3px 6px}
  .map-mode:not(.saved-page) main{margin:0 12px}
- .map-mode:not(.saved-page) #explore{display:flex;flex-direction:column}
+ .map-mode:not(.saved-page) #explore{display:block}
  .map-mode:not(.saved-page) .results-toolbar{order:-4;margin:0;padding:0;border:0}
  .map-mode:not(.saved-page) .results-toolbar h2{font-size:15px;margin:8px 0;line-height:1.3}
  .map-mode:not(.saved-page) #count{font-size:11px;display:inline-block}
@@ -121,4 +121,82 @@ button.primary{border-color:var(--action)}
 @media(max-width:360px){
  .map-mode:not(.saved-page) .view-switch button{padding-inline:6px}
  .map-mode:not(.saved-page) #count{font-size:.7rem}
+}
+
+/* MinamiGo: a single map interface; fallback fits distinct offline/data states. */
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.map-mode .topbar{max-width:1152px;min-height:64px;padding:7px 24px;background:var(--paper)}
+.map-mode .brand{font-size:22px}
+.map-mode .brand small{font-size:11px}
+.map-mode #explore{display:block}
+.map-mode main{max-width:1104px}
+.map-mode .explore-tools{background:#fbfaf3;border:1px solid #e4e5d8;border-radius:18px 18px 0 0;padding:12px 17px 2px}
+.explore-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:35px}
+.explore-heading h1{display:flex;align-items:baseline;gap:8px;margin:0;font-weight:800;line-height:1.35;font-size:20px;letter-spacing:.035em}
+.explore-heading #count{margin:0;padding:2px 8px;border-radius:999px;background:#e7efe6;color:#26594a;font-size:.68em;white-space:nowrap}
+.explore-heading #reset{min-height:44px;margin:-5px -5px -5px 0;padding:2px 5px;text-align:right}
+.map-mode .search-row{position:relative;gap:7px;align-items:center;margin:8px 0 2px}
+.map-mode .search-row svg{position:absolute;width:19px;height:19px;left:13px;top:50%;transform:translateY(-50%);stroke:#456b62;fill:none;stroke-width:1.85;stroke-linecap:round;pointer-events:none}
+.map-mode .search-row input{height:48px;padding:8px 12px 8px 40px;border-radius:13px;border-color:#879e91;color:#203b35}
+.map-mode .search-row button{min-height:48px;padding:7px 16px;border-radius:13px;background:#285e4d;border-color:#285e4d}
+.map-mode .search-row button:hover{background:#184a46}
+.map-mode #categories{display:flex;flex-wrap:nowrap;gap:7px;overflow:auto;margin:2px -3px 0;padding:8px 4px;scrollbar-width:thin;scroll-padding:6px}
+.map-mode #categories button{flex:none;min-width:0;min-height:44px;padding:4px 13px;border-radius:999px;background:#fff;color:#27433e;border-color:#c8d4ca;white-space:nowrap;font-size:.84rem}
+.map-mode #categories button[aria-pressed=true]{background:#dcebe1;color:#18483a;border-color:#447c65;font-weight:800}
+.map-mode #categories :focus-visible{outline-offset:2px}
+.map-mode .food-filter{margin:5px 0 8px;padding:6px 9px}
+.map-mode .food-filter p{display:none}
+.map-mode .food-filter select{min-height:44px}
+.map-mode #map-section{margin:0;border:1px solid #e4e5d8;border-top:0;border-radius:0 0 18px 18px;background:#fbfaf3;padding:0 16px 4px}
+.map-mode .map-base-switch{display:flex;align-items:center;gap:6px;overflow:auto;flex-wrap:nowrap;margin:0;padding:5px 0 7px;scrollbar-width:thin;min-height:55px}
+.map-mode .map-base-switch button{flex:none;min-height:44px;padding:4px 13px;font-size:.8rem;background:#fff;color:#284641;border:1px solid #c8d4ca;border-radius:999px}
+.map-mode .map-base-switch [aria-pressed=true]{background:#e7efe6;color:#245846;border-color:#6b957f}
+.map-mode .map-workspace,.map-mode .map-workspace.without-map{display:block;isolation:isolate}
+.map-mode .map-stage{height:clamp(350px,calc(100dvh - 325px),660px)}
+.map-mode #map{height:100%;border-radius:15px;border:1px solid #d3ded6;background:#d5e7df}
+.map-mode #map-tile-status:empty{display:none}
+.map-mode #map-tile-status,.map-caption{margin:3px 0;font-size:.76rem;line-height:1.45;color:#51615a}
+.map-mode .map-locate{bottom:30px}
+.map-mode .map-location-feedback{right:10px;bottom:84px}
+.spot-fallback{margin:15px 0;padding:6px 14px 10px;border:1px solid #d7e3d9;border-radius:14px;background:#fff}
+.spot-fallback summary,.map-source summary{min-height:44px;cursor:pointer;padding:8px 0;font-size:.87rem;font-weight:700;color:#284641}
+#fallback-spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:5px}
+.fallback-spot{display:grid;grid-template-columns:1fr auto;justify-items:start;text-align:left;gap:0 10px;padding:7px 10px;border-color:#d5dfd8}
+.fallback-spot .pill{grid-column:1;line-height:1.25}
+.fallback-spot strong{grid-column:1;font-size:.9rem}
+.fallback-arrow{grid-column:2;grid-row:1/3;align-self:center;font-size:1.35rem}
+.explore-extras{display:grid;grid-template-columns:2fr 1fr;align-items:start;gap:9px 12px;margin:13px 0}
+.explore-extras .course-picker{margin:0}
+.explore-extras .annual-link{margin:0}
+.explore-extras .annual-link a{display:flex;align-items:center;min-height:55px;padding:8px 14px;border-radius:13px;background:#fff;border:1px solid var(--line);font-size:.9rem}
+.explore-extras .map-source{grid-column:1/-1}
+.explore-extras .historical-note{margin:0}
+.detail-secondary-actions{margin-bottom:10px}
+.detail-secondary-actions a{font-size:.81rem;background:#f1f5ef;color:#285344}
+@media(max-width:760px){
+ .map-mode .topbar,.map-mode.saved-page .topbar{min-height:55px;padding:4px 12px;justify-content:flex-start}
+ .map-mode .brand{font-size:18px;gap:7px}
+ .map-mode .brand img{width:32px;height:32px}
+ .map-mode main,.map-mode.saved-page main{margin:0}
+ .map-mode .explore-tools{padding:4px 12px 1px;border:0;border-radius:0}
+ .explore-heading h1{font-size:15px}
+ .map-mode .search-row input,.map-mode .search-row button{height:44px;min-height:44px}
+ .map-mode .search-row{margin:4px 0 0}
+ .map-mode #categories{padding:6px 3px;scrollbar-width:none}
+ .map-mode #categories button{padding-inline:10px}
+ .map-mode #map-section,.map-mode.saved-page #map-section{margin:0;padding:0;border:0;border-radius:0}
+ .map-mode .map-base-switch,.map-mode.saved-page .map-base-switch{padding:2px 12px 5px;margin:0;min-height:51px}
+ .map-mode .map-base-switch button{padding-inline:9px}
+ .map-mode .map-stage,.map-mode.saved-page .map-stage{height:clamp(250px,calc(100dvh - 340px),600px);min-height:0}
+ .map-mode:has(#notice:not([hidden])) .map-stage{height:clamp(245px,calc(100dvh - 385px),580px)}
+ .map-mode:has(#food-filter:not([hidden]),#life-filter:not([hidden])) .map-stage{height:clamp(235px,calc(100dvh - 424px),560px)}
+ .map-mode #map{border-radius:0;border-inline:0}
+ .map-mode #map-tile-status,.map-caption{margin:3px 12px}
+ .map-mode .notice,.map-mode .empty,.map-mode .loading,.map-mode .spot-fallback,.map-mode .explore-extras,.map-mode .town-links,.map-mode .site-footer{margin-inline:12px}
+ .map-mode .explore-extras{grid-template-columns:1fr}
+ .map-mode dialog.map-detail{width:100%;inset:auto 0 0;padding:10px 13px;max-height:min(62%,320px);border-radius:18px 18px 0 0}
+ .map-mode dialog.map-detail.collapsed{max-height:112px}
+ .map-mode .map-detail .detail-action-group{gap:5px}
+ .map-mode .map-detail .detail-action-group :is(button,a){min-height:44px;padding:5px 9px;font-size:.77rem}
+ .map-mode .map-detail #detail-media .photo-frame{max-height:142px}
 }

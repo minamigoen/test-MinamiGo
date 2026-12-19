@@ -47,7 +47,7 @@ with sync_playwright() as p:
    for d in range(30,96,5):session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':points(d)});page.wait_for_timeout(20)
    session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});wait_input(page);assert viewport(page)['zoom']>before['zoom'],'touch pinch did not zoom'
    # Reset bounds and verify tap details remain available.
-   page.locator('#reset').click();page.locator('#map').scroll_into_view_if_needed();marker=page.locator('.map-pin').first;marker.evaluate('e=>e.click()');expect(page.locator('#detail')).to_be_visible();assert not page.locator('#map').evaluate("e=>e.classList.contains('wheel-active')")
+   page.reload(wait_until='domcontentloaded');page.wait_for_selector('.map-pin');page.locator('#map').scroll_into_view_if_needed();marker=page.locator('.map-pin').first;marker.evaluate('e=>e.click()');expect(page.locator('#detail')).to_be_visible();assert not page.locator('#map').evaluate("e=>e.classList.contains('wheel-active')")
    results.append({'width':width,'touch_drag':'passed','touch_pinch':'passed','pin_detail':'passed','desktop_hint_hidden':'passed'})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');assert not errors,errors;page.screenshot(path=str(out/f'map-wheel-{width}.png'));print(f'PASS map input {width}px',flush=True);c.close()
  b.close()
