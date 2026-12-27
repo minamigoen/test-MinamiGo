@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#285e4d"><meta name="robots" content="noindex"><title>県内の食事券登録店 | 美波をめぐる</title><link rel="icon" href="./assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./coupons.css"></head>
+<body><header class="header"><a href="./?category=eat&view=map#explore" class="brand"><img src="./assets/mark.svg" alt="" width="36" height="36"><div>MinamiGo<small>美波をめぐる</small></div></a><a href="./?category=eat&view=map#explore" class="back">‹ 美波町モード</a></header>
+<main><section class="hero" aria-labelledby="title"><p class="eyebrow">TOKUSHIMA · FOOD GUIDE</p><h1 id="title">県内の食事券登録店</h1><p id="campaign-state" class="state" role="status">利用期間を確認中</p><p class="sub">食べてく？・呑んでく？ 県内全域をエリア・券種・店名で探せます。</p></section>
+<section class="controls" aria-label="登録店の絞り込み">
+<label class="field">検索<input id="query" type="search" maxlength="100" placeholder="店名・住所（例：豚皇、那佐）" autocomplete="off"></label>
+<label class="field">市町村<select id="city"><option value="">徳島県全域</option></select></label>
+<div id="quick-cities" class="quick" aria-label="よく探すエリア"></div>
+<div class="filters" role="group" aria-label="券種"><button data-type="" aria-pressed="true">すべて</button><button data-type="A" aria-pressed="false"><span>A</span> 食事</button><button data-type="drink" aria-pressed="false">B+C 呑んでく？</button><button data-type="B" aria-pressed="false"><span>B</span> お酒＋食事</button><button data-type="C" aria-pressed="false"><span>C</span> お酒＋軽食</button></div>
+</section>
+<div class="source-info"><p>12/1以降、呑んでく券はB/C共通。店内飲食のみ。</p><p id="dataset-info">公式登録情報を読み込み中…</p></div>
+<div class="workspace">
+<section class="directory" aria-label="該当店舗"><div class="section-head"><h2>対象店舗 <span id="result-count" role="status"></span></h2><button id="clear" class="plain">条件をリセット</button></div><div id="results" class="results" aria-busy="true"></div><button id="more" class="more" hidden>もっと表示</button><p id="error" role="alert" hidden>登録情報を読み込めません。<a href="https://tokushima-tabenomi.com/searchresult/" target="_blank" rel="noopener noreferrer">公式検索</a>をご利用ください。</p></section>
+<aside class="map-panel" aria-label="県内の公式地図"><h2>地図で確認</h2><p>主催者が公開している県内登録店の地図です。左の絞り込みとは連動しません。個別店舗の「地図」で場所を検索できます。</p><div id="map-preview" class="map-preview"><div><svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="m5 12 13-5 13 5 12-5v28l-12 5-13-5-13 5V12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 7v28m13-23v28" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="22" r="5" fill="currentColor"/></svg><strong>徳島県全域</strong><button id="show-map" type="button">公式地図を表示</button><small>表示すると Google Maps に接続します。</small></div></div><div id="map-holder" hidden></div><a class="official" href="https://tokushima-tabenomi.com/searchresult/" target="_blank" rel="noopener noreferrer">公式検索で詳しい営業時間・ジャンルを見る ↗</a></aside>
+</div>
+<footer><p>元データ：<a href="https://tokushima-tabenomi.com/searchresult/" target="_blank" rel="noopener noreferrer">キャンペーン公式掲載マップ</a>・<a href="https://www.pref.tokushima.lg.jp/ippannokata/kurashi/shokunoanzen/7316115/" target="_blank" rel="noopener noreferrer">徳島県の利用店舗一覧</a>。所在地・電話番号は掲載時点の情報です。年末営業・登録変更は来店前に公式案内または店舗へご確認ください。位置座標を推測していません。</p><a href="./?category=eat&view=map#explore">美波町の観光マップに戻る</a></footer></main>
+<script type="module" src="./src/prefecture-coupons.js"></script></body></html>

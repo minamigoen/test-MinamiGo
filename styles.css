@@ -319,3 +319,6 @@ button.primary{border-color:var(--action)}
  .map-detail #toggle-detail{position:relative;padding:12px 7px 3px;min-height:44px;font-size:.69rem}
  .map-detail #toggle-detail::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:22px;height:3px;border-radius:6px;background:#668275}
 }
+
+.coupon-prefecture{min-height:42px;padding:4px 10px;border-radius:10px;border:1px solid #285e4d;background:#285e4d;color:#fff;font-weight:800;font-size:.78rem;cursor:pointer}
+.food-campaign-archive .coupon-prefecture{margin-bottom:.5rem}

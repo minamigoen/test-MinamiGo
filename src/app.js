@@ -10,6 +10,7 @@ import {mergeFoodSource} from './food-source.js';
 import {renderSpotMap,setMapBase,selectMapSpot,setMapLocation,revealSelectedMarker,visibleMapIds,setPhotoPinMode} from './map-view.js';
 import {QUIZZES} from './quiz.js';
 const $=id=>document.getElementById(id);
+for(const id of ['coupon-prefecture','coupon-history'])$(id).addEventListener('click',()=>location.assign('./coupons.html'));
 let couponFilter='',couponActive=false;
 const renderFoodCampaign=initFoodCampaign($('food-campaign'),$('food-campaign-archive'),()=>queueMicrotask(render));
 const KEY='minamigo-test-v2';
