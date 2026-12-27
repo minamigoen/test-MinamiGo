@@ -17,3 +17,16 @@ test('official map counts and municipality filters, original spots are independe
  assert.equal(filterCouponShops(data.shops,{city:'美波町',query:'豚皇'}).length,0);
  assert.equal(filterCouponShops(data.shops,{query:'<script>'}).length,0);
 });
+
+import {verifiedPositions,positionSummary} from '../src/coupon-map.js';
+test('native map binds a separate location overlay to exact original snapshot and excludes mismatched rows',async ()=>{
+ const raw=readFileSync(new URL('../data/tokushima-coupons.json',import.meta.url));
+ const overlay=JSON.parse(readFileSync(new URL('../data/tokushima-coupon-positions.json',import.meta.url)));
+ const positions=await verifiedPositions(raw,overlay,data.shops.length);
+ assert.ok(positions);assert.deepEqual(positionSummary(data.shops,s=>positions[data.shops.indexOf(s)]),{facility:80,block:343,area:598,unplaced:130});
+ const shop=filterCouponShops(data.shops,{city:'海陽町',type:'A',query:'豚皇'})[0];
+ assert.deepEqual(positions[data.shops.indexOf(shop)],[33.581485,134.316572,'facility']);
+ assert.equal(filterCouponShops(data.shops,{city:'海陽町',type:'drink',query:'豚皇'}).length,0);
+ assert.equal(await verifiedPositions(Buffer.from(raw.toString()+' '),overlay,data.shops.length),null);
+ assert.equal(await verifiedPositions(raw,overlay,1),null);
+});
